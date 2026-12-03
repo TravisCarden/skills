@@ -36,16 +36,16 @@ At task completion, the agent appends a checkpoint to its normal final response 
 
 ## What it decides
 
-- **Session:** continue with useful context, compact reliable state under context pressure (or drop stale tool output when the harness offers it), or start fresh when recurring stale assumptions make continuation less reliable. A handoff appears here only when existing records and a short starter prompt cannot carry the essential state. Fresh-session recommendations include a paste-ready starter prompt.
+- **Session:** continue with useful context, compact reliable state under context pressure (or drop stale tool output when the harness offers it), or start fresh when recurring stale assumptions make continuation less reliable. A handoff appears here only when existing records and a short starter prompt cannot carry the essential state. Compaction recommendations include a paste-ready compaction focus, and fresh-session recommendations include a paste-ready starter prompt.
 - **Model and effort:** choose each for the remaining work. Total cost includes retries, switching, rebuilding context, lost prompt-cache savings, and likely later upgrades.
 
-The agent does not change settings, compact, open a session, or create a handoff for you. It does not invent current settings, availability, or measured savings.
+The agent does not change settings, compact, or open a session for you. It writes a recommended handoff only when you ask it to proceed, then gives you its path. It does not invent current settings, availability, or measured savings.
 
 For bulky disposable output under context pressure, the agent prefers pruning without summarizing. It names a command only when runtime context, loaded instructions, the user, or a directly exposed agent-callable registry establishes its availability and behavior. It does not search configuration or assume an extension API is an agent tool. Essential evidence must remain available; pruning is not a remedy for recurring stale assumptions. If pruning is unavailable or insufficient, compact instead.
 
 ## Model mapping overrides
 
-`session-checkpoint` includes a [default model mapping](model-mapping.md). To use other models or vendors, add a short block to your existing global or project `AGENTS.md`, `CLAUDE.md`, or equivalent instructions that your agent already loads. You can also put the mapping directly in a checkpoint request. No new file or changes to the installed skill are needed.
+`session-checkpoint` includes a [vendor reference](vendor-reference.md) with a default model mapping and documented prompt-cache behavior per provider. To use other models or vendors, add a short block to your existing global or project `AGENTS.md`, `CLAUDE.md`, or equivalent instructions that your agent already loads. You can also put the mapping directly in a checkpoint request. No new file or changes to the installed skill are needed.
 
 For example, replace the values below with exact model names and vendors you can use:
 
@@ -66,7 +66,8 @@ The mapping is a recommendation guide, not model detection, an availability chec
 ## Read more
 
 - [Skill instructions](SKILL.md)
-- [Default model mapping](model-mapping.md)
-- [37 real example responses](examples.md), including pruning availability, essential evidence, exposed registries, completion-time advice, silent internal checks, cache costs, and model mapping overrides
+- [Vendor reference](vendor-reference.md): default model mapping, prompt-cache behavior, and vendor selection rule
+- [Pruning availability](pruning.md): when the agent treats a pruning command as available
+- [42 real example responses](examples.md), including pruning availability, essential evidence, exposed registries, completion-time advice, silent internal checks, cache costs by provider, and model mapping overrides
 
 The examples ran without tools. They demonstrate decision and output behavior, not measured savings, command routing, or live-session tool execution.

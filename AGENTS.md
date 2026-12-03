@@ -36,7 +36,9 @@ This is how `advise-me` was built. Use the same process for new skills and for m
    To test a second turn in a single call, summarize the first turn inside the request.
 3. **Run each version against the same requests**, one call per request per version:
    - the plain model, with no skill
-   - each skill version, with the body as the system prompt: `"The user invoked this skill. Follow it.\n\n" + <SKILL.md body>`
+   - each skill version, with the body as the system prompt: `"The user invoked this skill. Follow it.\n\n" + <SKILL.md body>`, followed by any bundled files the skill reads
+
+   Run on a Standard-tier and a Light-tier model at the lowest effort you can set. Add a Strong-tier model only for cases where the versions' responses differ; strong models rarely fail where weaker ones pass. Record the exact model names in the review and in `examples.md`. Do not name the provider, gateway, or account the evals happened to run through; that access changes from day to day.
 
    Occasional unexplained refusals happen. Retry them.
 4. **Collect cheap signals**, such as:

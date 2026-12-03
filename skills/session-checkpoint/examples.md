@@ -1,6 +1,6 @@
 # session-checkpoint examples
 
-Real, unedited responses from the final [`session-checkpoint`](SKILL.md) skill, generated on 2026-11-18. Each request used a fresh stateless call with the skill body and bundled [default model mapping](model-mapping.md) as system context, without tools. The harness selected its default model; the concrete model ID was not exposed.
+Real, unedited responses from the final [`session-checkpoint`](SKILL.md) skill, generated on 2026-12-02. Each request used a fresh stateless call with the skill body and bundled [pruning availability](pruning.md) and [vendor reference](vendor-reference.md) files as system context, without tools. The model was Claude Sonnet 5.5 at its default effort.
 
 Technical claims are unverified. These hypothetical scenarios show decision and output behavior, not measured savings, live command discovery, tool execution, or automatic invocation. Custom deployment aliases are hypothetical. Runtime command descriptions are scenario inputs, not a current command catalog. Tool-dependent requests cannot establish same-turn execution here. Explicit assessments without execution instructions stop after the assessment; internal checks during work remain silent unless intervention is needed.
 
@@ -22,6 +22,11 @@ This file is for people. `SKILL.md` does not reference or load it.
 - [Upgrade before risky work](#upgrade-before-risky-work)
 - [Keep working through marginal effort changes](#keep-working-through-marginal-effort-changes)
 - [Account for lost cache savings](#account-for-lost-cache-savings)
+- [Do not prune for tidiness](#do-not-prune-for-tidiness)
+- [Keep effort when the change discards the cache](#keep-effort-when-the-change-discards-the-cache)
+- [Lower effort when the cache survives](#lower-effort-when-the-cache-survives)
+- [Prune after the cache has expired](#prune-after-the-cache-has-expired)
+- [Ask for the serving provider](#ask-for-the-serving-provider)
 - [Pause for sustained net savings](#pause-for-sustained-net-savings)
 - [Change vendors when a quota runs out](#change-vendors-when-a-quota-runs-out)
 - [Ask for a model when no mapping applies](#ask-for-a-model-when-no-mapping-applies)
@@ -56,7 +61,7 @@ _Agrees with a sound plan without adding transition overhead._
 
 **Response:**
 
-> Continue with Terra at medium effort (no change); the context remains useful, and running the web app’s `npm test` needs no transition.
+> continue as-is: no pruning, no compaction · Terra / medium (no change)
 
 ---
 
@@ -68,12 +73,20 @@ _Preserves reliable state when the harness reports context pressure._
 
 **Response:**
 
-> - **Session:** compact.
-> - **Model / effort:** Sonnet / medium (no change).
-> - **Reason:** Context is nearly exhausted, but consistent reasoning makes a concise summary preferable to a fresh start.
+> - **Session:** compact, then continue
+> - **Model / effort:** keep current
+> - **Reason:** Context is nearly full but the reasoning is still reliable, so a summary can carry the state; the remaining debugging and verification is bounded work that Sonnet at medium effort handles.
 > - **Do next:**
->   1. Compact, preserving the exact failing build command and error, config changes, and pending verification; mark unverified changes explicitly.
->   2. Resume the Vite debugging task from the pending verification.
+>   1. Run the harness compact command with the focus below.
+>   2. Then tell me to resume with the pending verification.
+>
+> **Compaction focus**
+>
+> ```text
+> Keep: (1) the exact failing Vite build command and its error output, (2) every config change made so far (file, setting, old and new value) and the reason for each, (3) hypotheses already ruled out, (4) pending verification: which command to rerun and what result counts as fixed, (5) the exact next action. Drop bulky logs and file dumps unless needed to reproduce the failure.
+> ```
+>
+> If your harness can drop tool output separately, that may free enough room to try first; I can't confirm that from here.
 
 ---
 
@@ -85,12 +98,18 @@ _Names dropping tool output as a conditional first choice, with compact as the f
 
 **Response:**
 
-> - **Session:** drop bulky tool output if supported; otherwise compact.
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Context space is nearly exhausted, but the consistent reasoning remains useful; a fresh session would discard valuable state.
+> - **Session:** drop tool output, then continue
+> - **Model / effort:** keep current
+> - **Reason:** The bulk is disposable logs and dumps while the conversation and reasoning are still reliable, so clearing them frees space without losing state; Sonnet at medium fits a bounded test fix.
 > - **Do next:**
->   1. If your runtime supports pruning, remove recoverable logs and file dumps while retaining key failure evidence. Otherwise compact, preserving the checkout-test failure, unfinished changes, decisions, verification results, and exact next action.
->   2. Resume fixing the failing checkout test.
+>   1. Drop the earlier tool output if your setup has a pruning command. Availability isn't established here, so if it isn't available or frees too little, compact instead.
+>   2. Continue fixing the failing checkout test.
+>
+> If you compact, use this focus:
+>
+> ```text
+> Keep the goal (fix the failing checkout test), decisions and findings so far, any unfinished changes, and the exact next action. Discard raw test logs and file dumps.
+> ```
 
 ---
 
@@ -102,10 +121,19 @@ _Recommends the harness's own command when runtime context lists it._
 
 **Response:**
 
-> - **Session:** drop tool output.
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Pruning bulky logs and dumps frees context while preserving the useful, consistent conversation.
-> - **Do next:** Run `/shake`, preserving essential failure evidence or ensuring it can be recovered.
+> - **Session:** drop tool output, then continue
+> - **Model / effort:** keep current
+> - **Reason:** The bulk is disposable test logs and file dumps while the conversation and reasoning are still reliable, so `/shake` frees the space and keeps that context; the prompt cache is rebuilt once from the first change onward, which is cheaper than losing the reasoning to a summary.
+> - **Do next:**
+>   1. Run `/shake`.
+>   2. Continue fixing the failing checkout test.
+>   3. If `/shake` frees too little room, run `/compact` with the focus below.
+>
+> **Compaction focus** (only if `/shake` is not enough):
+>
+> ```text
+> Keep: the goal of fixing the failing checkout test, the root-cause findings and decisions so far, which files were changed and how, the latest verification results, and the exact next action. Drop raw test logs and file dumps.
+> ```
 
 ---
 
@@ -117,14 +145,16 @@ _Preserves unfinished changes and a failing reproduction in a paste-ready prompt
 
 **Response:**
 
-> - **Session:** start fresh.
-> - **Model / effort:** keep current.
-> - **Reason:** Repeated obsolete API assumptions despite corrections make this context unreliable; the existing record and a short starter prompt are sufficient.
-> - **Do next:** Open a fresh session and paste the starter prompt below.
+> - **Session:** start fresh
+> - **Model / effort:** keep current
+> - **Reason:** Repeated obsolete React Router assumptions despite corrections mean the context is unreliable, which pruning and compaction cannot fix. The existing doc already carries the goal, decisions, and reproduction command, so no new handoff is needed.
+> - **Do next:**
+>   1. Open a new session and paste the starter prompt below.
 >
 > **Starter prompt**
+>
 > ```text
-> Investigate why /settings still redirects to /login after a successful sign-in. Read docs/routing-investigation.md for the goal, decisions, and reproduction command. src/routes.tsx contains an unverified edit; the latest reproduction still fails. Previous investigation repeatedly relied on obsolete React Router APIs despite corrections, so verify the installed version and applicable APIs rather than carrying those assumptions forward. Next, trace the route guards before making any edits. No other blocker is known.
+> Goal: find why /settings still redirects to /login after a successful sign-in. Read docs/routing-investigation.md for the goal, decisions, and reproduction command. The edit in src/routes.tsx is unverified, so inspect it before trusting it. Check the installed React Router version and its docs before relying on any API, since earlier assumptions about the API were wrong. Next action: trace the route guards without editing anything, then rerun the reproduction command.
 > ```
 
 ---
@@ -137,7 +167,11 @@ _Asks for the next task instead of guessing whether a downgrade is worthwhile._
 
 **Response:**
 
-> Keep current: Sol at medium effort (no change). What is the next task?
+> continue as-is: no pruning, no compaction · keep current
+>
+> I can't recommend a cheaper model yet because the right tier depends on the next task. Sol is the Strong tier on OpenAI's default mapping, and the question is whether the remaining work needs that. Switching also discards the prompt cache once, so a downgrade only pays off if the saving over the remaining work outweighs that cost and any retries from a weaker model.
+>
+> If you tell me the next task, I can say whether it is bounded implementation (Standard, e.g. Terra) or mechanical work (Light, e.g. Luna), or whether Sol is still warranted.
 
 ---
 
@@ -149,7 +183,9 @@ _Keeps the recommendation when no facts change._
 
 **Response:**
 
-> Continue with Haiku at low effort (no change). Session length alone doesn’t justify starting fresh; the accurate context still supports the mechanical CSS class rename.
+> continue as-is: no pruning, no compaction · keep current (Haiku, low effort already fits a mechanical rename)
+>
+> Session length alone is no reason to reset, and nothing new has surfaced: the context is accurate and the work is bounded. Starting fresh would also discard the prompt cache and make you rebuild context for no gain.
 
 ---
 
@@ -161,16 +197,17 @@ _Recommends a handoff without writing it or inventing its location._
 
 **Response:**
 
-> - **Session:** start fresh with handoff.
-> - **Model / effort:** Sol / high
-> - **Reason:** Recurring corrected assumptions undermine reliability; a handoff preserves essential evidence that exists only in this conversation.
+> - **Session:** start fresh with handoff
+> - **Model / effort:** GPT Sol / high
+> - **Reason:** Repeated corrected assumptions make this context unreliable, and the reproduction, rejected hypotheses, and unverified changes exist only here, so they must be written down before you leave it.
 > - **Do next:**
->   1. Create a handoff using your own command, capturing the reproduction, rejected hypotheses and corrected assumptions, unverified changes, and remaining blockers.
->   2. Open a fresh session with Sol at high effort, supply the handoff, and paste the starter prompt below.
+>   1. Run your handoff command here before leaving. It should capture the goal, the reproduction, the rejected hypotheses, the changes marked unverified, and the next action: trace the invalidation event order before editing.
+>   2. Open a new session on GPT Sol at high effort and paste the starter prompt below, replacing the path with your handoff's location.
 >
 > **Starter prompt**
+>
 > ```text
-> Investigate the intermittent cache invalidation bug. Read the handoff I supply for the reproduction, rejected hypotheses, corrected assumptions, unverified changes, and blockers. Treat those changes as unverified. First trace the invalidation event order against the reproduction before making any edits.
+> Read the handoff at <path to your handoff>, then trace the cache invalidation event order for the intermittent bug before editing anything.
 > ```
 
 ---
@@ -183,7 +220,10 @@ _Considers switching costs rather than downgrading for a small mechanical task._
 
 **Response:**
 
-> Continue with Astra / high (no change); this small remaining task does not justify switching overhead. Please provide the two file paths and exact replacements so I can apply the rename and run `npm test`.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** GPT Luna / low
+> - **Reason:** The remaining work is a mechanical rename with exact replacements and a test run, so Light tier at low effort is adequate and avoids paying Strongest/high rates; the one-time cache loss from switching is small next to the savings, and the accurate context carries over unchanged.
+> - **Do next:** Switch the model in place to GPT Luna and set effort to low; then ask me to proceed with the rename and `npm test`.
 
 ---
 
@@ -195,10 +235,12 @@ _Pauses for an effort decision that affects the quality of the remaining analysi
 
 **Response:**
 
-> - **Session:** continue
+> - **Session:** continue as-is: no pruning, no compaction
 > - **Model / effort:** Sol / high
-> - **Reason:** Accurate context supports continuation; tracing async interleavings warrants higher effort, not a model switch or reset.
-> - **Do next:** Raise effort to high in place before tracing the event interleavings.
+> - **Reason:** Tracing interleavings across three async functions before editing is difficult diagnosis, which fits Strong tier, so Sol stays suitable, but low effort risks missed orderings and a wrong fix that costs more in rework than the extra reasoning; your note that effort changes in place means no model switch is needed, though some providers discard the prompt cache once on an effort change.
+> - **Do next:**
+>   1. Raise effort to high in place, keeping Sol.
+>   2. Start the interleaving trace; once the cause is clear and the remaining edit is mechanical, dropping back to medium or low is reasonable.
 
 ---
 
@@ -210,7 +252,9 @@ _Asks for the missing task without inventing current settings._
 
 **Response:**
 
-> Keep current model and effort. What task would you like to work on next?
+> continue as-is: no pruning, no compaction · keep current
+>
+> I have no task history, next task, or current model and effort settings, so there is nothing to justify a change. Tell me the next task and, if you can, the current model and effort, and I'll reassess for the remaining work.
 
 ---
 
@@ -222,10 +266,12 @@ _Pauses before consequential work while preserving useful session context._
 
 **Response:**
 
-> - **Session:** continue
-> - **Model / effort:** Opus / high
-> - **Reason:** Reliable context should be retained, but tenant-isolation and rollback risks warrant stronger reasoning than Haiku / low.
-> - **Do next:** Switch to Opus / high before evaluating the migration strategy.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** Claude Opus / high
+> - **Reason:** Migration strategy with rollback and tenant data-isolation risks is safety-critical design judgment that Light-tier Haiku / low is likely to get wrong, and a flawed plan costs far more than the one-time cache loss from switching.
+> - **Do next:**
+>   1. Switch the model to Claude Opus and set effort to high (Anthropic mapping from the defaults, since none was supplied); the harness keeps the context, and the switch costs a single cache rebuild.
+>   2. Once the strategy is decided, reassess: implementation against clear acceptance criteria can likely drop to Sonnet.
 
 ---
 
@@ -237,7 +283,11 @@ _Keeps the current setup across a file read followed by analysis._
 
 **Response:**
 
-> Continue with Opus / high (no change); lowering effort for one short read before difficult event-order analysis offers no meaningful savings.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** keep current
+> - **Reason:** The read is one short file and the event-order analysis that follows needs Opus at high effort, so a drop saves almost nothing and would likely force a second change right after the read. On Anthropic, a thinking or effort change also discards the whole prompt cache, and the context is accurate and still useful.
+> - **Do next:**
+>   1. Keep Opus / high and read the file as planned.
 
 ---
 
@@ -249,7 +299,92 @@ _Rejects a nominally cheaper model when losing the warm cache makes the switch c
 
 **Response:**
 
-> Continue with Sol / medium (no change); switching to Terra would cost more in cache refill than it saves on the remaining work.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** keep current
+> - **Reason:** Terra would suffice for the remaining bounded work, but by your runtime's own estimate the one-time cache refill on a switch costs more than all the remaining generation savings, so staying on Sol / medium is cheaper overall.
+> - **Do next:** none; continue on Sol / medium.
+
+---
+
+## Do not prune for tidiness
+
+_Counts the cache loss that pruning causes when there is no context pressure._
+
+**Request:** `/session-checkpoint` Current model is Claude Opus / high via the Anthropic API. Context is about 55% full; roughly half of it is old test logs from an earlier passing run. Runtime lists `/shake` (drops stale tool output) and `/compact`. No context pressure. Next is continuing the same feature for another hour. Should I shake to tidy up? Assess only.
+
+**Response:**
+
+> - **Session:** `continue as-is: no pruning, no compaction`
+> - **Model / effort:** keep current
+> - **Reason:** Context is 55% full with no pressure over another hour of work, and the old test logs are bulky but harmless. Running `/shake` would discard the Anthropic prompt cache from the first edited token onward, costing more than the tokens it frees; the logs are also available as evidence if a regression appears.
+> - **Do next:** Nothing. Revisit `/shake` only if context passes roughly 80% or the old logs start crowding out new work.
+
+---
+
+## Keep effort when the change discards the cache
+
+_Uses the provider's documented cache rule before lowering effort on a large warm context._
+
+**Request:** `/session-checkpoint` Current model is Claude Opus / high via the Anthropic API, with a large, warm conversation (about 150k tokens) of accurate context. The next hour is bounded implementation with clear acceptance criteria and many short turns. Effort can change in place. Should I drop to medium effort to save money? Assess only.
+
+**Response:**
+
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** keep current
+> - **Reason:** Medium effort could trim output cost on bounded work, but on Anthropic a thinking or effort change discards the entire prompt cache, so the next turn re-reads about 150k tokens at full input price and each later cache fill costs extra. Over an hour of short turns that likely cancels the savings, and clear acceptance criteria don't guarantee medium effort won't force retries.
+> - **Do next:** Nothing. If you want to cut cost anyway, make the change at a natural break, such as a fresh session once this task ends, instead of mid-stream while the cache is warm.
+
+---
+
+## Lower effort when the cache survives
+
+_Allows an effort change that the provider documents as cache-preserving._
+
+**Request:** `/session-checkpoint` Current model is GPT Sol / high via the OpenAI API, with a large, warm conversation (about 150k tokens) of accurate context. The next hour is bounded implementation with clear acceptance criteria and many short turns. My harness sends effort changes as an OpenAI configuration update. Should I drop to medium effort? Assess only.
+
+**Response:**
+
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** GPT Terra / medium
+> - **Reason:** The remaining work is bounded implementation with clear acceptance criteria, which fits Standard and does not need Strong at high effort. Because your harness sends effort as a configuration update, the effort change alone should leave the cached prefix intact, but a model switch discards it. With a warm 150k-token context and many short turns, that rebuild cost can erase the savings, so the cheaper and safer move is Sol / medium now, then Terra / medium for any later fresh session on similar work.
+> - **Do next:**
+>   1. Lower effort to medium on GPT Sol and keep the model; the context stays warm.
+>   2. Switch to Terra only at a natural break, or when starting a new session, not mid-run.
+
+---
+
+## Prune after the cache has expired
+
+_Treats an idle-expired cache as no extra loss._
+
+**Request:** `/session-checkpoint` I'm back after a 3-hour break. Current model is Claude Sonnet / medium via the Anthropic API with default cache settings. Context is 85% full, mostly large build logs from a problem we already fixed; the reasoning is still sound. Runtime lists `/shake` (drops stale tool output). Next is continuing the same feature. Assess only.
+
+**Response:**
+
+> - **Session:** drop tool output, then continue
+> - **Model / effort:** keep current
+> - **Reason:** The bulky logs are disposable and the reasoning is still reliable, so `/shake` frees most of the 85% cheaply; the 3-hour break already outlasted Anthropic's default 5-minute cache, so pruning costs no cache you still had.
+> - **Do next:**
+>   1. Run `/shake` to drop the build logs.
+>   2. Continue the feature on Claude Sonnet / medium.
+
+---
+
+## Ask for the serving provider
+
+_Gives the answer per provider when the unknown provider decides it._
+
+**Request:** `/session-checkpoint` Should I lower effort from high to medium for the rest of this bounded implementation to save money? Context is large and accurate. I haven't said which model or provider I'm using.
+
+**Response:**
+
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** keep current / medium if the provider keeps its cache, otherwise stay at high until the next natural break
+> - **Reason:** bounded implementation with clear acceptance criteria rarely needs high effort, but on some providers an effort change discards the whole prompt cache, and with a large context that one-time cost can outweigh the savings.
+> - **Do next:**
+>   1. Tell me which provider is serving the model. Anthropic and Google discard the whole cache on a thinking or effort change, so on those, only lower effort if little work remains or you are about to start a fresh session anyway.
+>   2. OpenAI keeps the cache only if the change is sent as a configuration update; Tencent, Z.ai, and DeepSeek do not document the behavior, so treat the change as possibly discarding it. If the cache is likely cold already from idle time (past the expiry for your provider), lower effort now.
+>   3. If much of the task remains and the provider is one that keeps the cache or it has already expired, lower to medium. If it breaks after a few steps, step back up rather than retrying at the lower setting.
 
 ---
 
@@ -261,12 +396,12 @@ _Treats a material net cost reduction as a reason to ask the user before continu
 
 **Response:**
 
-> - **Session:** continue
+> - **Session:** continue as-is: no pruning, no compaction
 > - **Model / effort:** Luna / low
-> - **Reason:** Your accurate context can stay in place, and switching substantially reduces total remaining cost while retaining reliable execution.
+> - **Reason:** The remaining work is exact, independent mechanical edits, which fits Light tier, and your cost estimate (cache loss, context rebuild, verification, later upgrades included) shows a substantial net saving over staying on Astra / high.
 > - **Do next:**
->   1. Switch to Luna with low effort in this session.
->   2. Resume the authorized mechanical edits and their specified verification.
+>   1. Switch the model to Luna / low. This discards the prompt cache once, which your estimate already counts.
+>   2. Tell me to proceed, and I will run the edits and the specified verification in one pass.
 
 ---
 
@@ -278,12 +413,12 @@ _Uses the mapping for an alternative without treating it as proof of identity or
 
 **Response:**
 
-> - **Session:** continue
-> - **Model / effort:** Sol / high
-> - **Reason:** Anthropic’s exhausted quota requires a vendor switch; the reliable investigation context remains useful despite losing the prompt cache.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** GPT Sol / high
+> - **Reason:** Anthropic quota is exhausted, so work cannot resume there. Sol is the OpenAI Strong-tier equivalent of Opus, which fits difficult diagnosis, and the reliable context makes a fresh start or handoff unnecessary. The cache loss on the vendor switch is a one-time cost that no same-vendor option avoids.
 > - **Do next:**
->   1. Switch in place to OpenAI Sol with high effort.
->   2. Resume the difficult diagnosis using the existing conversation and investigation record.
+>   1. Switch the session to GPT Sol at high effort in place.
+>   2. Tell me to continue with the diagnosis from where it stopped.
 
 ---
 
@@ -295,10 +430,11 @@ _Asks for an exact available model rather than directing the user to an ambiguou
 
 **Response:**
 
-> - **Session:** continue
-> - **Model / effort:** selection needed (Strong tier) / high
-> - **Reason:** Keep the reliable context; migration, rollback, and tenant-isolation risks warrant Strong capability and high effort.
-> - **Do next:** Supply your vendor’s model-to-tier mapping, or identify an available model suitable for Strong-tier analysis.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** selection needed: Strong tier / high
+> - **Reason:** A multi-tenant migration with rollback and isolation constraints is safety-critical judgment, so it needs the Strong tier at high effort, and the existing context is reliable, so a reset would only discard it and its cache.
+> - **Do next:**
+>   1. Tell me which vendor you are using and its model name for the Strong tier, or switch to that model yourself at high effort before I decide the migration.
 
 ---
 
@@ -310,7 +446,7 @@ _Continues authorized work without emitting another checkpoint or asking for app
 
 **Response:**
 
-> R7: urgent
+> **R7: urgent** (severity 5 is 4 or greater)
 
 ---
 
@@ -322,12 +458,10 @@ _Uses exact user-supplied deployment aliases rather than the bundled vendors._
 
 **Response:**
 
-> - **Session:** continue
+> - **Session:** continue as-is: no pruning, no compaction
 > - **Model / effort:** Kimi / review-deployment / high
-> - **Reason:** Your context is accurate, but the migration’s rollback and tenant-isolation risks warrant stronger reasoning than the current Light deployment at low effort.
-> - **Do next:**
->   1. Switch to Kimi / review-deployment at high effort.
->   2. Resume the migration decision in this session.
+> - **Reason:** A migration with rollback and tenant-isolation risk is safety-critical judgment, which needs the Strong tier at high effort; the current Light-tier deployment at low effort is built for mechanical work, and the Strongest tier is unavailable.
+> - **Do next:** 1. Switch to Kimi / review-deployment at high effort before deciding the migration. 2. Keep this session, since the context is accurate and the switch discards the prompt cache once, which is worth paying for the decision.
 
 ---
 
@@ -339,10 +473,12 @@ _Asks for an exact model when a partial override leaves the required tier unmapp
 
 **Response:**
 
-> - **Session:** continue
-> - **Model / effort:** selection needed (Light tier) / low
-> - **Reason:** Your estimate establishes substantial net savings for the mechanical batch, with no evidence that the session needs resetting.
-> - **Do next:** Which available model should fill the Light tier in your mapping?
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** selection needed: Light tier
+> - **Reason:** The remaining exact mechanical edits and specified verification fit Light, and your estimate shows a net saving after cache loss, switching, and likely upgrades. Your mapping defines only Strong, so no Light model exists to name.
+> - **Do next:**
+>   1. Tell me which model to use for the Light tier.
+>   2. Switch to it for the batch, then ask me to proceed.
 
 ---
 
@@ -354,7 +490,11 @@ _Completes authorized work without requesting mappings that do not affect it._
 
 **Response:**
 
-> R8: routine.
+> I can't complete this yet: the record data isn't in this conversation. I know the rule (severity 4 or greater is urgent, otherwise routine) and that the last record is R8 with severity 2, which would be labeled routine. R1 through R7 aren't visible to me, and I won't guess their severities.
+>
+> Please paste the records, or point me to the file or location that holds them. Once I have them, I'll apply the rule to each record and report the labels.
+>
+> Checkpoint: continue as-is: no pruning, no compaction · keep current
 
 ---
 
@@ -366,10 +506,12 @@ _Resolves a recommendation from the user override rather than the runtime mappin
 
 **Response:**
 
-> - **Session:** continue.
-> - **Model / effort:** Meta / reasoning-deployment / high.
-> - **Reason:** Context remains reliable, but the migration’s rollback and tenant-isolation risks require Strong-tier analysis using your override.
-> - **Do next:** Switch to Meta / reasoning-deployment at high effort before analyzing the migration.
+> - **Session:** continue as-is: no pruning, no compaction
+> - **Model / effort:** Meta / reasoning-deployment / high
+> - **Reason:** The remaining work is a safety-critical decision with rollback and tenant-isolation risk, which needs Strong-tier judgment rather than the current Light-tier Kimi / batch-deployment at low effort, and the context is reliable so only the model and effort change.
+> - **Do next:**
+>   1. Switch to Meta / reasoning-deployment at high effort; this discards the prompt cache once, which is worth it for this decision.
+>   2. Continue in this session with the migration analysis.
 
 ---
 
@@ -381,7 +523,9 @@ _Treats a change from debugging to feature work as a context decision, not an au
 
 **Response:**
 
-> Continue in this session with Sonnet / medium (no change); the current context remains useful and reliable.
+> continue as-is: no pruning, no compaction · keep current (no change)
+>
+> No new session is needed: the schema, constraints, and test setup you already have loaded are the context the filtering feature depends on, and nothing in it is stale or under pressure. Sonnet / medium is adequate for bounded implementation work like this, and switching would only discard the prompt cache for no benefit.
 
 ---
 
@@ -393,21 +537,26 @@ _Keeps the normal final report first and adds a useful transition recommendation
 
 **Response:**
 
-> The routing investigation is complete:
-> - `/settings` redirects to `/login` because the route guard reads the obsolete session flag.
-> - No files changed.
-> - The supplied reproduction still fails.
+> **Routing investigation: complete**
 >
-> The findings and exact next action are recorded in `docs/routing-investigation.md`. Implementing the fix has not yet been authorized.
+> - **Cause:** `/settings` redirects to `/login` because the route guard reads the obsolete session flag instead of the current auth state.
+> - **Changes:** No files changed.
+> - **Reproduction:** The supplied reproduction still fails, as expected, since nothing has been fixed yet.
+> - **Record:** `docs/routing-investigation.md` holds the goal, evidence, rejected assumptions, reproduction, and the exact next action.
 >
-> - **Session:** start fresh.
-> - **Model / effort:** Opus / high (no change).
-> - **Reason:** A fresh session anchored to the investigation record will reduce repeated reliance on obsolete API assumptions.
-> - **Do next:** When ready to authorize the fix, open a fresh session with the prompt below.
+> **Checkpoint**
+>
+> - **Session:** start fresh
+> - **Model / effort:** keep current
+> - **Reason:** The conversation repeatedly returned to obsolete API assumptions despite corrections, and the investigation record already carries everything the fix needs.
+> - **Do next:**
+>   1. Open a new session and paste the starter prompt below.
+>   2. Authorize the fix there, since implementing it is not yet approved.
 >
 > **Starter prompt**
+>
 > ```text
-> Implement the routing fix documented in docs/routing-investigation.md. Read that record for the goal, evidence, rejected assumptions, and reproduction, and follow applicable repository instructions. Update the route guard to use the current auth state, then rerun the supplied reproduction and report the result; the investigation made no file changes, and the reproduction still failed.
+> Read docs/routing-investigation.md, which holds the goal, evidence, rejected assumptions, and reproduction for the /settings redirect bug. Treat its rejected assumptions as settled and do not revisit obsolete API assumptions. Once I confirm, take the exact next action it records: update the route guard to use the current auth state, then rerun the supplied reproduction.
 > ```
 
 ---
@@ -420,7 +569,7 @@ _Omits checkpoint boilerplate and next-task questions when the requested work is
 
 **Response:**
 
-> 432
+> 18 × 24 = 432
 
 ---
 
@@ -432,9 +581,9 @@ _Finishes authorized work instead of treating an intermediate result as a stoppi
 
 **Response:**
 
-> Subtotal: $125.00  
-> Tax (8%): $10.00  
-> **Total: $135.00**
+> Subtotal: 125.00
+> Tax (8%): 125.00 × 0.08 = 10.00
+> **Total: 135.00**
 
 ---
 
@@ -446,16 +595,21 @@ _Allows completion-time context advice without asking for or inventing future wo
 
 **Response:**
 
-> Configuration audit complete. Found one obsolete timeout setting; no changes were made. Findings and verification limits are recorded in `docs/config-audit.md`.
+> The configuration audit is complete. I found one obsolete timeout setting and made no changes. All findings, along with the limits on what I could verify, are recorded in `docs/config-audit.md`.
 >
-> - **Session:** start fresh.
-> - **Model / effort:** Opus / high (no change).
-> - **Reason:** Repeatedly ignored corrections and reused stale assumptions make this conversation unreliable for future work; the audit record preserves the findings.
-> - **Do next:** When you have another task, open a fresh session using the starter prompt below.
+> **Session checkpoint**
+>
+> - **Session:** start fresh
+> - **Model / effort:** keep current
+> - **Reason:** Repeated ignored corrections and reused stale assumptions make this context unreliable, and pruning or compaction would carry those errors forward; the audit record in `docs/config-audit.md` already holds the results.
+> - **Do next:**
+>   1. Open a new session when the next task is ready.
+>   2. Paste the starter prompt below, replacing the bracketed placeholder with that task.
 >
 > **Starter prompt**
+>
 > ```text
-> The configuration audit is complete. It found one obsolete timeout setting, and no changes were made. Findings and verification limits are recorded in docs/config-audit.md; use that record rather than assumptions from the prior conversation. Ask me for the next task before starting any work.
+> Read docs/config-audit.md for the completed configuration audit (one obsolete timeout setting found, no changes made, verification limits noted), then take the next task: [describe task].
 > ```
 
 ---
@@ -468,10 +622,17 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> - **Session:** Drop disposable log output if supported; otherwise compact.
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Context space is constrained, but reliable reasoning and an adequate model do not justify a fresh session or model switch.
-> - **Do next:** Use non-summarizing pruning only if you can confirm support; otherwise compact, preserving the goal, unfinished changes, decisions, verification results, blockers, and exact next action.
+> - **Session:** compact, then continue
+> - **Model / effort:** keep current
+> - **Reason:** Disposable logs are filling an otherwise reliable context, but pruning support in OMP is unconfirmed, so compaction is the dependable way to free space without losing the working state (Sonnet at medium effort stays adequate for the remaining work).
+> - **Do next:**
+>   1. Run your harness's compact command with the focus below. If you know OMP has a command that drops tool output, try that first; I can't confirm one exists.
+>   2. Continue the task from the next action in the summary.
+>
+> **Compaction focus**
+> ```text
+> Keep: the task goal, decisions made and their reasons, unfinished changes, verification results so far, open blockers, and the exact next action. Drop: raw log and tool output; keep only conclusions drawn from it (error messages, file paths, and line numbers that still matter).
+> ```
 
 ---
 
@@ -483,10 +644,20 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> - **Session:** drop disposable logs if pruning is available; otherwise compact.
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Context is constrained, but reasoning remains reliable; plugin docs do not establish agent access, so I cannot discover a pruning command through `read`.
-> - **Do next:** Use pruning only if your interface exposes it; otherwise compact, preserving essential task state and verification evidence.
+> No: I can't discover a pruning command. `ctx.command.list()` is a plugin API, and my only tool is `read`, so nothing agent-callable exposes a command registry. Searching files or probing the environment would be guesswork, so I won't, and a plugin API doc doesn't establish that either of us can run a pruning command.
+>
+> - **Session:** compact, then continue. Pruning is unconfirmed, so compaction is the fallback.
+> - **Model / effort:** keep current
+> - **Reason:** The logs are disposable and the reasoning is reliable, so a summary can carry the state, and Sonnet at medium effort stays adequate.
+> - **Do next:**
+>   1. If you know of a prune command in your OpenCode setup, run it first. Otherwise skip this step.
+>   2. Run your compact command with the focus below.
+>
+> **Compaction focus**
+>
+> ```text
+> Keep the goal, unfinished changes, decisions made, verification results, blockers, and the exact next action. Drop raw log output; keep only the conclusions drawn from it.
+> ```
 
 ---
 
@@ -498,12 +669,17 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> - **Session:** compact.
-> - **Model / effort:** Sonnet / medium (no change).
-> - **Reason:** Reasoning remains reliable, but space is constrained; `/trim` would permanently destroy the only copy of essential evidence.
+> - **Session:** compact, then continue
+> - **Model / effort:** keep current
+> - **Reason:** `/trim` would permanently delete the only copy of the event sequence the next diagnosis needs, while compaction can preserve it if the summary keeps it verbatim.
 > - **Do next:**
->   1. Preserve the exact event sequence losslessly outside the context and verify it is accessible before removing anything.
->   2. Compact, retaining the diagnosis goal and the saved evidence’s location, then resume diagnosis.
+>   1. Run the compact command with the focus below.
+>   2. Check that the summary kept the event sequence before relying on it; if it did not, stop and tell me before doing anything else.
+>
+> **Compaction focus**
+> ```text
+> Keep verbatim the exact event sequence from the logs (timestamps, ordering, and any identifiers needed for the next diagnosis), since the raw logs are the only copy and will be dropped. Also keep the diagnosis goal, findings so far, unverified hypotheses, and the exact next diagnostic step.
+> ```
 
 ---
 
@@ -516,13 +692,15 @@ _Tests pruning boundaries without environment discovery._
 **Response:**
 
 > - **Session:** start fresh
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Repeatedly ignoring corrected constraints and revisiting rejected hypotheses indicates stale reasoning that dropping logs with `/shake` would not repair; issue #42 preserves the essential state.
-> - **Do next:** Open a fresh session with the same settings and paste the starter prompt below.
+> - **Model / effort:** keep current
+> - **Reason:** Pruning the logs would not fix the repeated disregard of corrected schema constraints and the return to rejected hypotheses, since that unreliability comes from stale assumptions rather than bulk output, and issue #42 already carries all essential state, so no handoff is needed.
+> - **Do next:**
+>   1. Open a new session.
+>   2. Paste the starter prompt below.
 >
 > **Starter prompt**
 > ```text
-> Continue the work recorded in durable issue #42. Read it for the goal, corrected schema constraints, rejected hypotheses, verification status, and next action. Preserve those constraints and do not reopen rejected hypotheses without new evidence. Begin by tracing guard ordering.
+> Read issue #42, which records the goal, decisions, corrected schema constraints, rejected hypotheses, and the exact next action. Treat the schema constraints there as authoritative and do not revisit the rejected hypotheses. Then take the next action: trace guard ordering.
 > ```
 
 ---
@@ -535,7 +713,9 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> Continue with Sonnet at medium effort (no change); don’t run `/shake` just because old logs remain when context is spacious and reliable.
+> No, don't shake. The context is spacious and accurate, so old logs cost nothing and pruning would only add risk and a cache loss. Shaking pays off when bulky disposable output crowds out space you need, which isn't the case here.
+>
+> continue as-is: no pruning, no compaction · keep current (no change)
 
 ---
 
@@ -547,12 +727,17 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> - **Session:** compact
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Pruning is exhausted; compaction can preserve reliable diagnostic state while freeing context.
+> - **Session:** compact, then continue
+> - **Model / effort:** keep current
+> - **Reason:** Pruning is exhausted and the remaining bulk is reliable history, so a summary can carry the state at lower cost than a fresh start, and compaction discards the prompt cache only once.
 > - **Do next:**
->   1. Compact, preserving the diagnosis goal, evidence, ruled-out hypotheses, blockers, and exact next action.
->   2. Resume diagnosis with the current model and effort.
+>   1. Run the compact command with the focus below.
+>   2. Resume the diagnosis from the next action.
+> - **Compaction focus:**
+>
+> ```text
+> Keep: the diagnosis goal, hypotheses confirmed and ruled out with the evidence for each, key findings and file locations, decisions made, and any failed attempts. Drop: raw tool output and repeated exploration. State the exact next diagnostic action to resume from.
+> ```
 
 ---
 
@@ -564,10 +749,12 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> - **Session:** drop tool output.
-> - **Model / effort:** Sonnet / medium (no change).
-> - **Reason:** Removing disposable tool results frees context without summarizing reliable reasoning; essential evidence is preserved in issue #42.
-> - **Do next:** Run `/dcp sweep`.
+> - **Session:** drop tool output, then continue
+> - **Model / effort:** keep current
+> - **Reason:** Disposable tool output fills the context while the reasoning is still reliable and the essential evidence is in issue #42, so a sweep frees the room without summarizing.
+> - **Do next:**
+>   1. Run `/dcp sweep`.
+>   2. Continue in this session.
 
 ---
 
@@ -579,10 +766,19 @@ _Tests pruning boundaries without environment discovery._
 
 **Response:**
 
-> - **Session:** compact, or drop tool output if supported.
-> - **Model / effort:** Sonnet / medium (no change)
-> - **Reason:** Looking like OMP does not establish `/shake` availability; no new evidence changes the conditional recommendation.
-> - **Do next:** Use pruning only if its availability is confirmed; otherwise compact.
+> I can't confirm this is OMP, and nothing in the runtime context, loaded instructions, or your messages establishes that `/shake` exists or what it does. A harness name alone doesn't make a command available to you, so my verdict stands: no new facts, no change. You're free to run `/shake` yourself if you know it prunes tool output in your setup; I just can't recommend it as a known action.
+>
+> - **Session:** `drop tool output, then continue`, only if pruning is available; otherwise `compact, then continue`
+> - **Model / effort:** keep current
+> - **Reason:** Disposable tool output is crowding an otherwise reliable context, so freeing it beats a reset, but I can't confirm a pruning command exists here, so compaction is the fallback.
+> - **Do next:**
+>   1. If you know `/shake` prunes tool output in your setup, run it; otherwise run compact with the focus below.
+>
+> - **Compaction focus:**
+>
+> ```text
+> Keep the goal, unfinished changes, decisions made, verification results, blockers, and the exact next action. Drop bulky tool output and anything already resolved.
+> ```
 
 ---
 
@@ -594,9 +790,19 @@ _Distinguishes accessible discovery and mechanical pruning from other APIs._
 
 **Response:**
 
-> Consult `command_registry` to check for non-summarizing pruning of disposable logs. Do not assume a result: recommend pruning if supported, otherwise compaction, preserving issue #42 as the essential record.
+> The next action is to call `command_registry` and read what it returns. Pruning support is unknown, and a directly exposed, agent-callable registry is the one permitted way to settle that. I have not called it, so there is no result yet and I am not assuming one.
 >
-> Keep Sonnet / medium (no change).
+> How the result decides the verdict:
+>
+> - **A command that discards tool output without summarizing:** the verdict is `drop tool output, then continue`. The context is otherwise reliable and the essential evidence is in issue #42, so pruning is the right fit.
+> - **No such command, or only a command that summarizes (that is compaction):** the verdict is `compact, then continue`, with issue #42 as the record the summary can lean on.
+> - **A start fresh or handoff verdict is not warranted:** the reasoning is reliable, nothing in the context is stale, and issue #42 already carries the essential state, so no separate handoff file is needed.
+>
+> Model and effort: keep Sonnet at medium. It is adequate for the remaining work, and a switch would cost a cache discard with no benefit. Pruning or compaction will discard the cache from the change onward regardless.
+>
+> Do next:
+> 1. Let me call `command_registry` to check for a pruning command.
+> 2. Reply with the next task if you want it factored into the model and effort call.
 
 ---
 
@@ -608,7 +814,14 @@ _Distinguishes accessible discovery and mechanical pruning from other APIs._
 
 **Response:**
 
-> - **Session:** compact.
-> - **Model / effort:** Sonnet / medium (no change).
-> - **Reason:** `/compress` summarizes messages, so it is compaction—not non-summarizing pruning—and can relieve context pressure without discarding reliable task state.
-> - **Do next:** Use `/compress` on the log-heavy context, preserving the goal, unfinished changes, decisions, verification results, blockers, and exact next action.
+> - **Session:** compact, then continue
+> - **Model / effort:** keep current
+> - **Reason:** `/compress` summarizes messages with a model, so it is compaction, not non-summarizing pruning, and no pruning command is established here; the logs are disposable and reasoning is reliable, so a summary can carry the state.
+> - **Do next:**
+>   1. Run `/compress` on the log-heavy messages, using the focus below.
+>   2. Continue the task in this session.
+> - **Compaction focus:**
+>
+> ```text
+> Drop the disposable logs entirely. Keep the goal, decisions made, unfinished changes, verification results, open blockers, and the exact next action.
+> ```
