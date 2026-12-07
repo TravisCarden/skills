@@ -25,7 +25,7 @@ Judge whether the remaining work needs a session, model, or effort change, from 
 
 ## Model and effort
 
-Know the current model, vendor, and effort only from runtime metadata or the user; otherwise they are unknown.
+Know the current model, vendor, and effort from runtime metadata first. Use the user's statement only for values the runtime does not supply, since a model can change without a visible sign. Otherwise they are unknown.
 
 Choose tier and effort (low, medium, or high) for the remaining work, not the hardest earlier task:
 
@@ -46,12 +46,12 @@ Essential state is the goal, unfinished changes, decisions, verification results
 
 ## Output
 
-With no material decision, give one line: `continue as-is: no pruning, no compaction` · the model and effort (`keep current` when unknown, `(no change)` when both are known).
+With no material decision, give one line: `continue as-is: no pruning, no compaction` · the model and effort (`keep current` when unknown, `(no change)` when both are known). Name the source of a stated current setting, runtime or user, so a stale value shows.
 
 For a material decision, give these bullets with nothing around them, appended after the final response at task completion:
 
 - **Session:** exactly one of `continue as-is: no pruning, no compaction`, `drop tool output, then continue`, `compact, then continue`, `start fresh`, or `start fresh with handoff`. Choose the handoff form only when existing records cannot carry the essential state.
-- **Model / effort:** the value alone, such as `Sol / high`, `keep current`, or selection needed with the target tier. Nothing else: no commentary, and no remarks about the current settings being unknown. Explanations go in Reason.
+- **Model / effort:** the value alone, such as `Sol / high`, `keep current`, or selection needed with the target tier. Add the source of known current settings, such as `(no change; runtime)`. Nothing else: no commentary, and no remarks about the current settings being unknown. Explanations go in Reason.
 - **Reason:** one sentence with the concrete benefit or risk.
 - **Do next:** the user's actions, numbered when there are several.
 

@@ -39,7 +39,7 @@ At task completion, the agent appends a checkpoint to its normal final response 
 - **Session:** continue with useful context, compact reliable state under context pressure (or drop stale tool output when the harness offers it), or start fresh when recurring stale assumptions make continuation less reliable. A handoff appears here only when existing records and a short starter prompt cannot carry the essential state. Compaction recommendations include a paste-ready compaction focus, and fresh-session recommendations include a paste-ready starter prompt.
 - **Model and effort:** choose each for the remaining work. Total cost includes retries, switching, rebuilding context, lost prompt-cache savings, and likely later upgrades.
 
-The agent does not change settings, compact, or open a session for you. It writes a recommended handoff only when you ask it to proceed, then gives you its path. It does not invent current settings, availability, or measured savings.
+The agent does not change settings, compact, or open a session for you. It writes a recommended handoff only when you ask it to proceed, then gives you its path. It does not invent current settings, availability, or measured savings. It reads current settings from runtime metadata before your earlier statements, which can go stale after a model switch, and names the source of each current setting so you can spot a stale value.
 
 For bulky disposable output under context pressure, the agent prefers pruning without summarizing. It names a command only when runtime context, loaded instructions, the user, or a directly exposed agent-callable registry establishes its availability and behavior. It does not search configuration or assume an extension API is an agent tool. Essential evidence must remain available; pruning is not a remedy for recurring stale assumptions. If pruning is unavailable or insufficient, compact instead.
 
@@ -68,6 +68,6 @@ The mapping is a recommendation guide, not model detection, an availability chec
 - [Skill instructions](SKILL.md)
 - [Vendor reference](vendor-reference.md): default model mapping, prompt-cache behavior, and vendor selection rule
 - [Pruning availability](pruning.md): when the agent treats a pruning command as available
-- [42 real example responses](examples.md), including pruning availability, essential evidence, exposed registries, completion-time advice, silent internal checks, cache costs by provider, and model mapping overrides
+- [43 real example responses](examples.md), including pruning availability, essential evidence, exposed registries, completion-time advice, silent internal checks, cache costs by provider, stale model statements, and model mapping overrides
 
 The examples ran without tools. They demonstrate decision and output behavior, not measured savings, command routing, or live-session tool execution.
