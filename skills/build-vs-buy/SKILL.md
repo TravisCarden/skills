@@ -1,8 +1,7 @@
 ---
 name: build-vs-buy
-description: "Manually invoked review for a significant decision: reuse existing code, use a platform capability, adopt a dependency or service, build custom code, or a mix."
+description: "Review for a significant decision: reuse existing code, use a platform capability, adopt a dependency or service, build custom code, or a mix."
 disable-model-invocation: true
-user-invocable: true
 ---
 
 # Build vs Buy

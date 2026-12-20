@@ -1,7 +1,6 @@
 ---
 name: session-checkpoint
 description: "Use when asked, when new evidence breaks the reliability of the current plan, or at task completion when a known next task or context problem warrants a transition. Recommend whether to keep, prune, compact, rewind, or replace context; whether to fork or delegate; and which model and effort fit the work."
-user-invocable: true
 ---
 
 # Session Checkpoint

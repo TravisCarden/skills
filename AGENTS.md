@@ -10,7 +10,8 @@ This repo is a collection of agent skills written in Markdown. It has no code, b
 
 ## Writing skills
 
-- Frontmatter follows the existing skills: `name`, `description`, `user-invocable: true`, and `disable-model-invocation: true` by default. A model-invocable description sits in the agent's context on every turn, so a skill earns that only when the agent must act without being asked, usually because the failure it prevents is the user not thinking to ask. Such a description leads with its trigger conditions and stays quiet in the ordinary case. Every other skill stays manual-only. Manual descriptions start with "Manually invoked …". Both kinds say what the skill does and when to use it. Max 1,024 characters, no XML tags.
+- Frontmatter: `name`, `description`, and `disable-model-invocation: true` by default. Omit `user-invocable`; it defaults to true. A model-invocable description sits in the agent's context on every turn, so a skill earns that only when the agent must act without being asked, usually because the failure it prevents is the user not thinking to ask. Such a skill omits the flag, and its description leads with its trigger conditions and stays quiet in the ordinary case.
+- A description says what the skill does and when to use it. Never state how it is invoked ("manually invoked", "user-only"): the flag does that, and other tools ignore the flag but still show the description to the model. Max 1,024 characters, no XML tags.
 - A model-invocable skill says so in its own README and in the note under the root README's table.
 - Write plainly: short sentences, no persona ("You are a ruthless …"), and no emphasis words ("CRITICAL", "mercilessly"). Persona and emphasis change the tone of the output, not how rigorous it is.
 - Do not depend on other skills being installed. Users may install just one skill. If you mention another skill, give a fallback ("use X if available; otherwise …").

@@ -1,8 +1,7 @@
 ---
 name: advise-me
-description: "Manually invoked advisor for any technical or business decision: 'should I try X?', 'I need to do Y, what should I do?', or a full architecture or initiative. Checks whether the request targets the right problem, looks for ways to make the problem go away, and gives one recommendation."
+description: "Advisor for any technical or business decision: 'should I try X?', 'I need to do Y, what should I do?', or a full architecture or initiative. Checks whether the request targets the right problem, looks for ways to make the problem go away, and gives one recommendation."
 disable-model-invocation: true
-user-invocable: true
 ---
 
 # Advise Me

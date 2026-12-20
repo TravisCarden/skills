@@ -1,7 +1,6 @@
 ---
 name: prior-art
 description: "When choosing or reconsidering a design with known domain edge cases, check for established approaches. Flag a proposal that would create a competing source of truth at the same layer. Skip routine field storage, bug fixes, and extensions or mappings within an already chosen model or boundary. Respect choices the user has already made."
-user-invocable: true
 ---
 
 # Prior Art

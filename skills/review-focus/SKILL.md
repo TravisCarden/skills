@@ -1,8 +1,7 @@
 ---
 name: review-focus
-description: "Manually invoked pull-request attention guide. Use before spending human review time on a pull request. Says first whether the PR is ready for a human, then points the reviewer at what only a human can settle: intent, context, and judgment calls. Reads the PR, its discussion, CI results, and diff; does not run checks or review the code."
+description: "Pull-request attention guide. Use before spending human review time on a pull request. Says first whether the PR is ready for a human, then points the reviewer at what only a human can settle: intent, context, and judgment calls. Reads the PR, its discussion, CI results, and diff; does not run checks or review the code."
 disable-model-invocation: true
-user-invocable: true
 ---
 
 # Review Focus

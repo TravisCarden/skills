@@ -1,8 +1,7 @@
 ---
 name: docs-optimizer
-description: "Manually invoked review and cleanup of repository instructions for AI agents. Fixes stale facts, conflicts, and unnecessary context in AGENTS.md, CLAUDE.md, rules, and related instruction files while preserving required behavior. Not a general documentation editor."
+description: "Review and cleanup of repository instructions for AI agents. Fixes stale facts, conflicts, and unnecessary context in AGENTS.md, CLAUDE.md, rules, and related instruction files while preserving required behavior. Not a general documentation editor."
 disable-model-invocation: true
-user-invocable: true
 ---
 
 # Docs Optimizer
