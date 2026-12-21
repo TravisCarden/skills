@@ -16,6 +16,8 @@ Use only as much of a standard as the design needs. For a hard part of an agreed
 npx skills add https://github.com/TravisCarden/skills --skill prior-art
 ```
 
+For chat apps, [download `prior-art.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/prior-art.zip) and follow the [setup guide](../../CHAT-APPS.md).
+
 ## Use
 
 Describe what you are about to design. To get the deep pass, invoke the skill with your design question or ask for a deeper pass in any words:
@@ -31,4 +33,4 @@ Expect the recommendation first, including any condition that could change it, t
 ## Read more
 
 - [Skill instructions](SKILL.md)
-- [Example responses](examples.md)
+- [10 example responses](examples.md)

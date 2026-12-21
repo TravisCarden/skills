@@ -14,6 +14,8 @@ The skill checks how instructions load before moving or merging them. A repeated
 npx skills add https://github.com/TravisCarden/skills --skill docs-optimizer
 ```
 
+For chat apps, [download `docs-optimizer.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/docs-optimizer.zip) and follow the [setup guide](../../CHAT-APPS.md). Supply the files and agent setup details you want it to check if the app cannot read your repository.
+
 ## Use
 
 Invoke the skill manually and name the files or scope. Ask for an audit to get findings without edits:

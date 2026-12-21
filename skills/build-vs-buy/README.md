@@ -14,6 +14,8 @@ For broader questions about whether the problem needs solving at all, see [advis
 npx skills add https://github.com/TravisCarden/skills --skill build-vs-buy
 ```
 
+For chat apps, [download `build-vs-buy.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/build-vs-buy.zip) and follow the [setup guide](../../CHAT-APPS.md).
+
 ## Use
 
 Invoke the skill manually with the requirement, constraints, and relevant project context:

@@ -1,12 +1,12 @@
 # AGENTS.md
 
-This repo is a collection of agent skills written in Markdown. It has no code, build, or test suite. Each skill is evaluated by running it against a model and having the owner judge the outputs.
+This repo is a collection of agent skills written in Markdown. There is no test suite. Each skill is evaluated by running it against a model and having the owner judge the outputs.
 
 ## Layout
 
 - `skills/<name>/SKILL.md` is the skill. `<name>` must match the frontmatter `name`, which may use only lowercase letters, numbers, and hyphens (max 64 characters).
 - `skills/<name>/examples.md` (optional) holds real outputs for people to read. **Never reference it from `SKILL.md`.** If it is referenced, agents load it and copy its wording and structure.
-- `README.md`: the "My Skills" table has a row for every skill. The Resources column links to supporting files such as `examples.md`. Update the table when you add a skill or a resource.
+- Add a row to the root README's "My Skills" table for each new skill. In each skill's `## Install` section, link directly to its ZIP and to the [chat app setup guide](CHAT-APPS.md), without a separate heading.
 
 ## Writing skills
 
@@ -69,7 +69,16 @@ Write `examples.md` only from the final `SKILL.md`, using a fresh run per reques
 - **Separators:** a `---` rule before each section and between examples.
 - **Request:** a plain line, ``**Request:** `/<name>` <request>``.
 - **Response:** in a blockquote. Change headings inside responses to `####` so they don't break the document's outline. Before doing that, check that no code block has a `#` line at column 0, which a blanket heading rewrite would alter.
-- **README:** link the file in the skill's Resources cell in `README.md`, with the number of responses.
+- **README:** Link the file in the skill's README and give the number of responses.
+
+## Chat app releases
+
+- Declare one [SemVer](https://semver.org/) version for the collection with an annotated Git tag on a reviewed `main` commit. Use `vMAJOR.MINOR.PATCH` for stable releases and `vMAJOR.MINOR.PATCH-alpha.N` for alphas, starting at `alpha.1`. The tag, not `SKILL.md` frontmatter, identifies the release. Name the skills that changed in the tag annotation; GitHub uses it as the release notes.
+- Bump major for a change that breaks a documented skill name, invocation, required input, or install path. Bump minor for compatible additions or deprecations and patch for compatible fixes. Never move a published tag or replace its files; release a new version instead.
+- Run `bash scripts/package-skills.sh` with Bash and `zip` installed. It prints a fresh build directory and updates `var/skill-zips/latest` only after packaging succeeds. To rebuild a release locally, run it from a checkout or worktree of its tag. The script does not publish or require a tag.
+- Keep runtime files with their `SKILL.md`. The packager leaves out READMEs, examples, and hidden files and removes `disable-model-invocation` from ZIP copies because Claude rejects it. Keep the field in source skills that require manual invocation in coding agents.
+- Every release includes all skills. When the owner authorizes a release, push the reviewed commit and intended tag as one rollout. The [workflow](.github/workflows/release-chat-skills.yml) publishes the ZIPs from that tag. Check the release assets after publication. Alpha releases are prereleases. Do not tag or push as part of a review.
+- While only alphas are available, link directly to the intended tag's ZIPs on each skill page. Switch to `/releases/latest/download/<name>.zip` after the first stable release; GitHub's `latest` links exclude prereleases.
 
 ## Commits
 
