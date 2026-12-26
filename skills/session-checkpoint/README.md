@@ -12,7 +12,7 @@ Use this when you want to reassess context quality, model capability, or total c
 npx skills add https://github.com/TravisCarden/skills --skill session-checkpoint
 ```
 
-For chat apps, [download `session-checkpoint.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/session-checkpoint.zip) and follow the [setup guide](../../CHAT-APPS.md). The skill can advise on a transition even if the app cannot change models, prune context, or fork a session for you.
+For chat apps, [download `session-checkpoint.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.2/session-checkpoint.zip) and follow the [setup guide](../../CHAT-APPS.md). The skill can advise on a transition even if the app cannot change models, prune context, or fork a session for you.
 
 ## Use
 

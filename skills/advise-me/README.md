@@ -14,7 +14,7 @@ For a focused choice between reuse, a dependency, and custom code, see [build-vs
 npx skills add https://github.com/TravisCarden/skills --skill advise-me
 ```
 
-For chat apps, [download `advise-me.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/advise-me.zip) and follow the [setup guide](../../CHAT-APPS.md).
+For chat apps, [download `advise-me.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.2/advise-me.zip) and follow the [setup guide](../../CHAT-APPS.md).
 
 ## Use
 

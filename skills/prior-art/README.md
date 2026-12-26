@@ -16,7 +16,7 @@ Use only as much of a standard as the design needs. For a hard part of an agreed
 npx skills add https://github.com/TravisCarden/skills --skill prior-art
 ```
 
-For chat apps, [download `prior-art.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/prior-art.zip) and follow the [setup guide](../../CHAT-APPS.md).
+For chat apps, [download `prior-art.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.2/prior-art.zip) and follow the [setup guide](../../CHAT-APPS.md).
 
 ## Use
 

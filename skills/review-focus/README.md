@@ -16,7 +16,7 @@ If your CI needs a special tool or skill to read, such as a Jenkins skill, say s
 npx skills add https://github.com/TravisCarden/skills --skill review-focus
 ```
 
-For chat apps, [download `review-focus.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/review-focus.zip) and follow the [setup guide](../../CHAT-APPS.md). The app needs access to the pull request, discussion, checks, and diff. If it cannot open the link, supply those details.
+For chat apps, [download `review-focus.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.2/review-focus.zip) and follow the [setup guide](../../CHAT-APPS.md). The app needs access to the pull request, discussion, checks, and diff. If it cannot open the link, supply those details.
 
 ## Use
 
