@@ -6,6 +6,7 @@ My personal collection of agent skills, shared publicly in case others find them
 
 | Skill | Use it to |
 |---|---|
+| [`adversarial-review`](skills/adversarial-review/README.md) | Test whether a decision, design, or claim holds up to a concrete counterexample. |
 | [`advise-me`](skills/advise-me/README.md) | Check the premise of a technical or business decision and get one recommendation. |
 | [`build-vs-buy`](skills/build-vs-buy/README.md) | Choose between reuse, built-ins, dependencies, services, and custom code. |
 | [`docs-optimizer`](skills/docs-optimizer/README.md) | Fix stale, conflicting, or unnecessary instructions that agents load. |
