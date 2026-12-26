@@ -14,7 +14,7 @@ For broader questions about whether the problem needs solving at all, see [advis
 npx skills add https://github.com/TravisCarden/skills --skill build-vs-buy
 ```
 
-For chat apps, [download `build-vs-buy.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/build-vs-buy.zip) and follow the [setup guide](../../CHAT-APPS.md).
+For chat apps, [download `build-vs-buy.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.2/build-vs-buy.zip) and follow the [setup guide](../../CHAT-APPS.md).
 
 ## Use
 
@@ -24,11 +24,11 @@ Invoke the skill manually with the requirement, constraints, and relevant projec
 /build-vs-buy We need to validate signed webhook payloads. Should we use the framework's built-in support, add a library, or write the verification ourselves?
 ```
 
-Small, reversible choices get a short comparison. Consequential choices get a deeper check of actual behavior, licensing, maintenance, dependencies, lock-in, and replacement cost. The skill reads project evidence and uses primary sources. Deep checks include an independent challenge when subagents are available, or a case for the runner-up otherwise.
+Small, reversible choices get a short comparison. Consequential choices get a deeper check of actual behavior, licensing, maintenance, dependencies, lock-in, and replacement cost. The skill uses project evidence and primary sources. It seeks an independent review only when authorized and likely to affect the choice.
 
 Expect a recommendation that separates what the project owns from what it delegates, names the main trade-off, and states what would reopen the decision. Unverified facts should remain labeled.
 
-A recommendation does not authorize adding dependencies, adopting services, or changing scope. The optional `research` skill is not required; the agent can research directly.
+A recommendation does not authorize installations, experiments, or changes to the project. The agent can investigate directly. Use the optional `research` skill only if you also want a background investigation and a written report.
 
 ## Compared with ponytail
 
