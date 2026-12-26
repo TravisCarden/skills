@@ -6,6 +6,10 @@ Supported web chat apps: ChatGPT, Claude, and Gemini. Other chat interfaces are 
 
 Open [GitHub Releases](https://github.com/TravisCarden/skills/releases), pick a release or prerelease, and download `<skill-name>.zip` from **Assets**. For example, download `advise-me.zip` to install `advise-me`. Use the skill ZIP, not GitHub's **Source code** ZIP.
 
+## Build from source
+
+To try unreleased skills or revisions, run `bash scripts/package-skills.sh` from the repository root with Bash and `zip` installed. Use the ZIPs in the directory it prints, also available at `var/skill-zips/latest/`. The source folders contain coding-agent settings that some chat apps reject.
+
 ## Install or update
 
 | App | Install | Update |

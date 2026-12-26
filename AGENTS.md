@@ -78,8 +78,11 @@ Write `examples.md` only from the final `SKILL.md`, using a fresh run per reques
 - Run `bash scripts/package-skills.sh` with Bash and `zip` installed. It prints a fresh build directory and updates `var/skill-zips/latest` only after packaging succeeds. To rebuild a release locally, run it from a checkout or worktree of its tag. The script does not publish or require a tag.
 - Keep runtime files with their `SKILL.md`. The packager leaves out READMEs, examples, and hidden files and removes `disable-model-invocation` from ZIP copies because Claude rejects it. Keep the field in source skills that require manual invocation in coding agents.
 - Every release includes all skills. When the owner authorizes a release, push the reviewed commit and intended tag as one rollout. The [workflow](.github/workflows/release-chat-skills.yml) publishes the ZIPs from that tag. Check the release assets after publication. Alpha releases are prereleases. Do not tag or push as part of a review.
-- While only alphas are available, link directly to the intended tag's ZIPs on each skill page. Switch to `/releases/latest/download/<name>.zip` after the first stable release; GitHub's `latest` links exclude prereleases.
+- Before committing a release candidate, update the ZIP link in **every** `skills/*/README.md`, including unchanged skills. For another alpha of the same planned release, increment `N`. Use `/releases/download/<tag>/<name>.zip` for that alpha. For stable releases use `/releases/latest/download/<name>.zip`; GitHub's `latest` excludes prereleases.
+- Run `bash scripts/package-skills.sh <tag>` with the intended tag before tagging. This checks the download links against the release you are about to make, not the last published release. The release workflow runs the same check. After publication, verify that every linked ZIP is available.
 
 ## Commits
 
 Use short imperative subjects in the style of `git log`: "Add advise-me skill", "Add README".
+
+Commit each new skill separately with its README, examples if present, and its own root catalog row. Keep shared release maintenance separate. Permission to commit does not authorize tagging, pushing, or publishing.
