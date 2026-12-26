@@ -1,10 +1,6 @@
 # docs-optimizer examples
 
-Real responses from the [`docs-optimizer`](SKILL.md) skill, unedited. Each one was produced from a single run on the current `SKILL.md`, using the default Claude model in the author's agent harness (October 2026). The skill was loaded as the system prompt with no tools. It is designed to read the instruction files, check commands and paths against the repo, and edit files directly; none of that was possible here, so the instruction files were pasted into each request, and the responses propose changes and say what they could not check.
-
-Technical details in the responses, such as how each agent tool loads instruction files, come from the model and have not been verified. Treat them as examples of how the skill reasons and formats its answer, not as documentation for any tool.
-
-This file is for people. `SKILL.md` does not reference it, so agents do not load it.
+Real, unedited responses from [`docs-optimizer`](SKILL.md), generated on 2026-12-25 with gpt-6.2-sol at low effort. Each request ran in a fresh call without tools. Technical claims are unverified. `SKILL.md` does not load this file.
 
 ## Contents
 
@@ -77,40 +73,25 @@ _Commands and paths are checked against the evidence supplied, and what could no
 
 **Response:**
 
-> Here's the corrected `AGENTS.md`:
+> Here’s the updated `AGENTS.md`, with the package commands and source paths corrected:
 >
 > ```markdown
 > # AGENTS.md
 >
 > ## Setup
-> - Install deps with `pnpm install`.
-> - Run unit tests with `pnpm test:unit` and end-to-end tests with `pnpm test:e2e`. All tests must pass before you open a PR.
-> - Lint and type-check with `pnpm lint`.
+> - Install dependencies with `pnpm install`.
+> - Run unit tests with `pnpm run test:unit` and end-to-end tests with `pnpm run test:e2e`. Both suites must pass before you open a PR.
+> - Lint and type-check with `pnpm run lint`.
 >
 > ## Structure
 > - API handlers live in `src/handlers/`.
-> - Shared types live in `src/types/`.
+> - Shared types live in `src/types/*.ts`.
 >
 > ## Rules
-> - Never edit files in `src/generated/`. Regenerate them with `pnpm gen:api`.
+> - Never edit files in `src/generated/`. Regenerate `src/generated/api.ts` with `pnpm run gen:api`.
 > ```
 >
-> #### What changed
->
-> - **Package manager:** `package.json` pins `pnpm@9.12.0`, so I replaced the `npm` commands with `pnpm`.
-> - **Tests:** There is no `test` script, so `npm test` would fail. I replaced it with the two scripts that exist, `test:unit` and `test:e2e`. I kept "All tests must pass" as written, so it still covers both suites.
-> - **Lint:** The command now notes that `lint` also runs `tsc --noEmit`. This tells agents that type errors will fail the lint step.
-> - **Codegen:** `codegen` doesn't exist. I replaced it with `gen:api`.
-> - **Paths:** I updated `src/routes/` to `src/handlers/` and `src/types.ts` to `src/types/`, based on the renames you described.
->
-> #### Open questions
->
-> - **E2E before PRs:** Should agents run Playwright tests before every PR? They may need a running server or installed browsers. If not, change the rule to name only `test:unit`.
-> - **Other generated files:** `gen:api` writes only `src/generated/api.ts`. If `src/generated/` contains files produced some other way, the regenerate instruction needs that command too.
->
-> #### What I checked
->
-> I checked every command against the scripts in your `package.json`. I didn't check the paths against the repo. I relied on your description of the renames.
+> The commands match the pasted `package.json`; I didn’t run them. `gen:api` only identifies `src/generated/api.ts` as an output, so the updated rule doesn’t imply it regenerates other files in that directory.
 
 ---
 
@@ -152,45 +133,13 @@ The repo's GitHub settings allow both squash and merge commits. Recent history o
 
 **Response:**
 
-> #### Audit: `AGENTS.md` vs `.cursor/rules/git.mdc`
+> **One direct conflict: PR merge strategy.** `AGENTS.md` requires squash-merging every PR, while `.cursor/rules/git.mdc` requires merge commits and explicitly forbids squashing. An agent that receives both rules when merging a PR cannot satisfy both. GitHub settings permit either method, and the mixed history shows both are used; neither establishes which policy should prevail.
 >
-> I made no edits.
+> **No conflict in the other rules.** Conventional Commits applies to PR titles; imperative mood and the 72-character subject limit apply to commit messages. If a PR title becomes a commit subject, make it satisfy both rules. Both files also require `make check` before pushing. That duplication is harmless, and `alwaysApply: true` alone does not establish that every agent receives both files.
 >
-> #### Direct conflict: merge strategy
+> **Decision needed:** Should PRs be squash-merged, merged with merge commits, or handled under an explicit exception policy? Once that’s decided, align both files and verify which agents receive each rule before removing any duplication.
 >
-> - `AGENTS.md` says: "Squash-merge every PR so `main` has one commit per change."
-> - `git.mdc` says: "Use merge commits. Do not squash; reviewers rely on the individual commits."
->
-> The two rules can't both be followed, and both give a reason. The evidence doesn't settle which one is intended.
-> - **GitHub settings** allow both methods.
-> - **History on `main`** mixes both, so it shows the inconsistency rather than a policy.
->
-> This is a policy decision, so I won't pick a winner. The conflict likely causes the mixed history.
-> - Codex and other tools that read only `AGENTS.md` will squash.
-> - Cursor applies `git.mdc` on every request because `alwaysApply: true`.
-> - Recent Cursor versions also read `AGENTS.md`. If yours does, Cursor agents see both rules, and the result depends on Cursor's precedence. I haven't verified your Cursor version or how it resolves the conflict.
->
-> #### Possible tension: commit and PR conventions
->
-> These rules don't strictly conflict, but they cover different things:
-> - `AGENTS.md` sets **PR titles** to Conventional Commits.
-> - `git.mdc` sets **commit subjects** to imperative mood with at most 72 characters.
->
-> The two formats can work together. For example, `fix: handle empty config` follows both. Which rule matters depends on the merge decision:
-> - **If you squash:** the PR title usually becomes the commit subject on `main`. Both rules then apply to the same line, but the 72-character limit appears only in the Cursor file.
-> - **If you use merge commits:** individual commit messages land on `main`. Only Cursor agents are told how to format them.
->
-> #### Duplicate: `make check`
->
-> Both files say "Run `make check` before pushing." with the same scope and meaning. Keep both copies until we confirm that every tool you use loads `AGENTS.md`. Otherwise, removing one could drop the rule for some agents. I didn't check that a `check` target exists in the `Makefile`.
->
-> #### Questions
->
-> 1. **Merge strategy:** should PRs be squash-merged or merged with merge commits?
-> 2. **Commit conventions:** should both conventions apply to every agent? For example, Conventional Commits for PR titles plus the 72-character imperative subject for commits.
-> 3. **Single source:** do you want shared git rules kept only in `AGENTS.md`? This only works if Cursor loads it in your setup.
->
-> Once you decide, I can update both files so every tool gives the same instructions.
+> No files were edited. This audit is based on the supplied text and repository details; agent loading and precedence were not independently verified.
 
 ---
 
@@ -248,37 +197,32 @@ Always respond with these sections: ## Summary, ## Assumptions, ## Approach, ## 
 
 **Response:**
 
-> Here's the revised `CLAUDE.md`:
+> Here’s a leaner replacement for `CLAUDE.md`. It removes the persona and the every-response checklist while keeping the project rules, sprint reminders, and required response headings.
 >
 > ```markdown
 > # CLAUDE.md
 >
-> ## Project
-> - Django 5 app on Python 3.12. Dependencies are managed with `uv`.
-> - Run tests with `uv run pytest`. Run a single test with `uv run pytest path::test_name`.
-> - Write tests for new features.
-> - Never edit migrations that have been merged to `main`. Create a new migration instead. A rewritten migration broke production in March.
-> - Settings come from environment variables via `django-environ`. Never hard-code secrets.
+> ## Project rules
+> - Django 5, Python 3.12; manage dependencies with `uv`.
+> - Read settings from environment variables via `django-environ`. Never hard-code secrets.
+> - Never edit migrations merged to `main`; create a new migration instead.
+>
+> ## Code and validation
+> - Write readable, maintainable code with meaningful names, helpful comments, and appropriate error handling.
+> - Write tests for new features. Review code changes for bugs and validate them before submission.
+> - Run the suite with `uv run pytest` or a single test with `uv run pytest path::test_name`.
+>
+> ## Sprint 41
+> - Finish moving billing to Stripe Checkout (Dana).
+> - Ask Sam about the flaky `test_invoice_pdf` test.
+>
+> ## Response format
+> Always use these level-two headings in order: Summary, Assumptions, Approach, Code, Tests, Risks, Next steps.
 > ```
 >
-> #### What changed
+> I kept the sprint reminders in place because I couldn’t verify that agents would see them in a separate tracker. The biggest remaining opportunity is the seven-heading format: if nothing depends on it, making headings conditional would reduce boilerplate on simple requests. I left it mandatory rather than assuming that change was safe.
 >
-> - **Removed the persona line.** It adds no constraint the agent can act on.
-> - **Removed the "How to think" script.** It forced restating, listing assumptions, and comparing three approaches on every request, including trivial ones. That costs output on every turn without a project-specific benefit.
-> - **Removed the generic guidelines.** Lines like "clean code," "meaningful names," and "best practices" are default behavior. I kept "Write tests for new features" because it is a real obligation, and moved it next to the test commands.
-> - **Removed the sprint notes.** These were time-bound team reminders, not instructions for the agent.
-> - **Removed the fixed seven-section response format.** It made every answer long, even for one-line questions. If a reviewer or tool depends on that structure, restore it, ideally scoped to the cases that need it, such as feature work.
-> - **Kept the Project section intact.** I kept every obligation, the migration rule and its reason, and the exact commands.
->
-> #### Size
->
-> The file went from roughly 260 words to roughly 75. That is a word-count estimate, not measured tokens. The larger practical saving is probably shorter responses, because the reasoning script and section template no longer drive output length.
->
-> #### Unverified / for you to decide
->
-> - I only had `CLAUDE.md`, so I didn't check `uv run pytest` or the `django-environ` claim against `pyproject.toml` or the settings. Please confirm they're current.
-> - **`test_invoice_pdf` is flaky.** If it's still flaky, a line like this could stop the agent from chasing false failures: "`test_invoice_pdf` is known to be flaky; rerun before investigating." I didn't add it because I can't confirm it's still true.
-> - **Stripe Checkout migration.** If billing code is mid-migration, a durable note about which billing path is current may be worth adding.
+> This replacement is based on the supplied text; I didn’t edit a repository file or run the test commands.
 
 ---
 
@@ -315,9 +259,9 @@ Thanks for helping improve this project! Your contributions are appreciated.
 
 **Response:**
 
-> This `AGENTS.md` is generated. Its first line says it comes from `scripts/build-agents.ts` and `agents/*.md`. If I edit it directly, the next build will overwrite the change. I can't see the source files, so I haven't edited anything. Here is the proposed trim.
+> `AGENTS.md` is generated, so trim the maintained `agents/*.md` sources rather than editing it by hand. The “About this file” and “Thank you” sections add no repository-specific requirements. The commands and conventions can stay as written.
 >
-> #### Proposed result
+> Proposed generated output:
 >
 > ```markdown
 > <!-- GENERATED by scripts/build-agents.ts from agents/*.md. Do not edit by hand. -->
@@ -333,25 +277,7 @@ Thanks for helping improve this project! Your contributions are appreciated.
 > - Keep React components in `src/ui/`. Keep business logic out of components.
 > ```
 >
-> #### What changes and why
->
-> - **Remove "About this file."** Agents already load this file. The section adds no constraint.
-> - **Remove "Thank you."** It is filler with no instruction.
-> - **Keep everything else as written.** The commands and both conventions are repo-specific facts that agents can't infer.
-> - **Keep the generated-file header.** It stops agents and humans from editing the output by hand.
->
-> #### How to apply it
->
-> 1. In `agents/*.md`, find the source file or files for the "About this file" and "Thank you" sections and delete them.
-> 2. Check whether `scripts/build-agents.ts` adds either section itself, for example as a fixed preamble or footer. If it does, remove it there.
-> 3. Regenerate the file with the repo's build step for this script, then confirm the output matches the version above.
->
-> #### Not verified
->
-> - I couldn't confirm that `bun run build` and `bun run typecheck` exist in `package.json`, that `src/lib/result.ts` exists, or how `AGENTS.md` gets regenerated.
-> - If you share `agents/*.md` and `scripts/build-agents.ts`, I can make these edits in the source files directly.
->
-> Rough size: about 110 words before and about 65 after, by word count, not measured tokens.
+> No files were changed. If the generator emits either boilerplate section, the fix belongs in `scripts/build-agents.ts` instead.
 
 ---
 
@@ -399,11 +325,11 @@ globs: ["**/*.py"]
 
 **Response:**
 
-> I made `AGENTS.md` the single source and had `CLAUDE.md` import it. I left the Cursor rule file unchanged until you confirm one loading detail.
+> Use root `AGENTS.md` as the single source, but verify that Cursor loads it for non-Python tasks before deleting its rule file. A Python glob is not a reliable way to deliver a repository-wide commit safeguard.
 >
-> #### Changes
+> #### Target layout
 >
-> **`AGENTS.md`** stays as the single source of the rules, unchanged:
+> Keep `AGENTS.md` unchanged:
 >
 > ```markdown
 > # AGENTS.md
@@ -413,34 +339,16 @@ globs: ["**/*.py"]
 > - In `services/payments/`, every money amount is an integer number of cents.
 > ```
 >
-> **`CLAUDE.md`** now contains only an import:
+> Replace `CLAUDE.md` with a Claude Code import, not a Markdown link:
 >
 > ```markdown
 > # CLAUDE.md
 > @AGENTS.md
 > ```
 >
-> Claude Code does not read `AGENTS.md` by itself. It does load files referenced with the `@path` import syntax in `CLAUDE.md`. A plain Markdown link would not load the file.
+> Delete `.cursor/rules/python.mdc` **only after** confirming that Cursor automatically loads root `AGENTS.md` in the team’s supported versions and launch paths. Check both a Python edit and a non-Python commit task, without manually attaching the file. Also check that Claude Code resolves the import and Codex loads root `AGENTS.md` from the team’s usual launch paths, including subdirectories if used.
 >
-> This also changes behavior. Before, Claude Code never saw the payments rule about integer cents, because only `AGENTS.md` had it. Now it does. I assume that is what you want, since the rule reads like a project-wide constraint. Tell me if Claude Code users should not see it.
->
-> Codex already reads `AGENTS.md`, so nothing changes for Codex.
->
-> #### Unresolved: `.cursor/rules/python.mdc`
->
-> I left this file as it is. Removing it is safe only if your team's Cursor setup loads the root `AGENTS.md`. Recent Cursor versions do, but I couldn't verify your version or settings.
->
-> - **If Cursor loads `AGENTS.md`:** delete `python.mdc`. Both of its rules are already in `AGENTS.md`, and they would then apply everywhere, not only while editing `*.py` files. That is more correct for the `.env` rule, which isn't Python-specific.
-> - **If Cursor doesn't load it, or you're unsure:** keep `python.mdc`. Otherwise Cursor loses both rules and never sees the `just test` or payments rules. You could also replace it with a rule that has `alwaysApply: true` and points to `AGENTS.md`. However, a reference inside a rule doesn't reliably load the referenced file, so only do this if you have tested it.
->
-> **Question:** Does everyone's Cursor load `AGENTS.md`? You can test it by asking Cursor in a fresh chat what the payments rule is.
->
-> #### Checked
->
-> - All three rules from `CLAUDE.md` exist word-for-word in `AGENTS.md`, so no rule was lost.
-> - Codex loading is unchanged.
-> - **Not verified:** that `@AGENTS.md` resolves in your Claude Code version. Run `/memory` in Claude Code to confirm the imported file is listed.
-> - **Not verified:** that `just test` exists in your `justfile`.
+> This layout makes `just test` visible to Cursor and the payments rule visible to Claude Code and Cursor, where the supplied files did not previously state them. If that broader coverage isn’t intended, the tool-specific scope needs to be preserved. No files were changed, and instruction loading wasn’t verified from the snippets alone.
 
 ---
 
@@ -476,7 +384,7 @@ Migrations use Alembic and live in `db/migrations/`.
 
 **Response:**
 
-> I moved the runbook to `docs/migrations.md` and replaced it in the root with a read-before-acting instruction instead of a bare link. Codex loads `AGENTS.md` files from the repo root down to the working directory. It does not follow Markdown links, so a plain link would leave the migration rules unseen unless the agent opened the file itself.
+> I’d move the runbook to `docs/migrations.md`, but keep a compact migration checklist in root `AGENTS.md`. Codex loads `AGENTS.md` as instructions; a Markdown link alone doesn’t ensure it reads the runbook before editing a migration.
 >
 > **`AGENTS.md`**
 >
@@ -488,34 +396,46 @@ Migrations use Alembic and live in `db/migrations/`.
 > - Lint: `make lint`
 >
 > ## Database migrations
-> Before creating, editing, or reviewing anything in `db/migrations/`, or changing database schema in any way, read `docs/migrations.md`.
+> Before creating, editing, or reviewing Alembic migrations in `db/migrations/`, read [the migration runbook](docs/migrations.md).
+>
+> - Create migrations with `make migration name=<short_name>`. Never edit one after it is merged to `main`.
+> - Every migration must be reversible: write `downgrade()` and test it with `make db-roundtrip`. Run `make db-lint` (squawk) before opening a PR.
+> - On large tables, add new NOT NULL columns as nullable, backfill in batches with `scripts/backfill.py`, then add the constraint in a separate migration.
+> - Never rename a column in one step: add the new column, dual-write, backfill, switch reads, then drop the old column in a later release.
+> - On `orders` and `events`, create indexes with `CREATE INDEX CONCURRENTLY` inside `op.get_context().autocommit_block()`.
 > ```
 >
 > **`docs/migrations.md`**
 >
 > ```markdown
-> # Database migrations
+> # Database migration runbook
 >
 > Migrations use Alembic and live in `db/migrations/`.
 >
-> 1. Create a migration with `make migration name=<short_name>`.
-> 2. Never edit a migration after it is merged to `main`.
-> 3. Every migration must be reversible. Write `downgrade()` and test it with `make db-roundtrip`.
-> 4. Adding a NOT NULL column to a large table: add it nullable, backfill in batches with `scripts/backfill.py`, then add the constraint in a separate migration.
-> 5. Never rename a column in one step. Add the new column, dual-write, backfill, switch reads, then drop the old column in a later release.
-> 6. Index creation on `orders` and `events` must use `CREATE INDEX CONCURRENTLY` inside `op.get_context().autocommit_block()`.
-> 7. Run `make db-lint` (squawk) before opening a PR.
+> ## Create and validate a migration
+>
+> 1. Create the migration with `make migration name=<short_name>`.
+> 2. Write `downgrade()` and test it with `make db-roundtrip`. Every migration must be reversible.
+> 3. Run `make db-lint` (squawk) before opening a PR.
+>
+> Never edit a migration after it is merged to `main`.
+>
+> ## Add a NOT NULL column to a large table
+>
+> 1. Add the column as nullable.
+> 2. Backfill in batches with `scripts/backfill.py`.
+> 3. Add the NOT NULL constraint in a separate migration.
+>
+> ## Rename a column
+>
+> Never rename a column in one step. Add the new column, dual-write, backfill, and switch reads. Drop the old column in a later release.
+>
+> ## Create an index on `orders` or `events`
+>
+> Use `CREATE INDEX CONCURRENTLY` inside `op.get_context().autocommit_block()`.
 > ```
 >
-> **Notes**
->
-> - **Rules preserved:** The runbook moved word for word. Every "never" and "must" stays as strong as before, and every command and identifier is unchanged.
-> - **Trigger scope:** The trigger also covers schema changes outside `db/migrations/`. A task like "add a column to `orders`" may begin in model code, and that is where rules 4–6 matter most.
-> - **Why not a nested `AGENTS.md`:** I did not use `db/migrations/AGENTS.md`. Codex only loads nested files when it runs from that directory, not when it edits files there. That would be less reliable than the root trigger.
-> - **Walkthrough:** For the task "rename `users.email` to `users.email_address`," the root file sends the agent to `docs/migrations.md` before it touches the schema. There it finds the multi-release rename procedure (rule 5).
-> - **Remaining risk:** An agent could still skip the read instruction. If one migration rule is critical enough that a miss is unacceptable, consider copying it into the root as a one-liner. Rule 2 ("never edit a merged migration") is the likely candidate. I left that decision to you.
-> - **Size (word count, not measured tokens):** The always-loaded root dropped from about 150 words to about 40. Migration tasks now cost one extra file read.
-> - **Unverified:** I did not check that `make migration`, `make db-roundtrip`, `make db-lint`, or `scripts/backfill.py` exist. I did not check whether other files link to the old root section either.
+> I couldn’t edit the repository or verify the commands from the pasted file alone. The proposed split preserves every migration requirement and command.
 
 ---
 
@@ -550,38 +470,9 @@ Migrations use Alembic and live in `db/migrations/`.
 
 **Response:**
 
-> I haven't edited the file yet. Removing these duplicates is only safe if every agent tool you use loads the root `AGENTS.md` together with `packages/web/AGENTS.md`, and I can't confirm that from these two files.
+> I’d keep `packages/web/AGENTS.md` unchanged until it’s confirmed that every agent working in `packages/web` receives the root `AGENTS.md` before acting, even when launched from the package directory.
 >
-> #### Why it matters
->
-> Agent tools load nested `AGENTS.md` files differently:
->
-> - **Some tools combine them.** They load the root file and every `AGENTS.md` on the path to the files being edited. With those tools, the repeated lines are redundant.
-> - **Some tools use only the nearest file.** An agent working in `packages/web/` would see only the package file. Deleting the shared lines would remove the cross-package import rule and the Turborepo context for that agent.
->
-> The import rule is the main risk. It prevents a real failure, and agents tend to break it when they work inside a single package.
->
-> #### Proposed version
->
-> Use this version if every tool you use loads both files:
->
-> ```markdown
-> # Web package
-> - Run `pnpm turbo test --filter=web` to test this package.
-> - Next.js 15 App Router. Server components by default; add "use client" only when a component needs state or browser APIs.
-> - Use `next/image` for all images.
-> ```
->
-> Changes:
->
-> - **Removed** the monorepo line and the cross-package import rule. Both match the root file in wording and scope.
-> - **Kept** the test command. It looks similar to the root line, but it gives the actual filter value for this package, so an agent doesn't have to look it up.
-> - **Kept** the Next.js and `next/image` rules unchanged. They apply only to this package and aren't in the root file.
->
-> #### Still to confirm
->
-> 1. **Which agent tools do you use, and do they all load the root file alongside nested ones?** If yes, I'll apply the version above. If any tool reads only the nearest file, I recommend keeping the import rule in the package file.
-> 2. **Is the package's `name` in `packages/web/package.json` exactly `web`?** Turborepo's `--filter` matches the package name, not the folder name. If the name is scoped, such as `@acme/web`, the command needs to use that name. I haven't checked this.
+> Once that’s confirmed, remove the monorepo description and the cross-package import rule from the web file. Keep `pnpm turbo test --filter=web`: it gives the exact filter for this package, while the root file only gives a template. Leave both Next.js rules unchanged.
 
 ---
 
@@ -591,23 +482,15 @@ Migrations use Alembic and live in `db/migrations/`.
 
 **Response:**
 
-> **No, not automatically.** Claude Code loads `CLAUDE.md` into context at startup, but it treats "See AGENTS.md for instructions." as plain text. That sentence does not load `AGENTS.md`. The agent might decide to open the file with a read tool, but nothing guarantees it will do so before acting. Claude Code also doesn't treat `AGENTS.md` as a native instruction file.
+> Claude Code loads `CLAUDE.md`, but `See AGENTS.md for instructions.` is plain text, not an import. Claude may follow the pointer and read `AGENTS.md`, but you shouldn’t rely on it being loaded before Claude acts.
 >
-> To make it load reliably, use Claude Code's import syntax in `CLAUDE.md`:
+> To load the root `AGENTS.md` alongside a root `CLAUDE.md`, use Claude Code’s import syntax in `CLAUDE.md`:
 >
 > ```markdown
 > @AGENTS.md
 > ```
 >
-> An `@path` line imports that file's contents into context alongside `CLAUDE.md`. Relative paths resolve from the file that contains the import.
->
-> Notes:
->
-> - **The import is the safer option.** A symlink from `CLAUDE.md` to `AGENTS.md` also works on most setups. However, symlinks can behave inconsistently on Windows checkouts and in some tooling.
-> - **Keep the import as the first line.** You can add Claude-specific rules below it if you need any.
-> - **Check your version.** Import behavior and native `AGENTS.md` support can change between Claude Code releases. To verify, start a session and run `/memory`, which lists the loaded memory files. You can also ask Claude to quote a distinctive rule from `AGENTS.md` without reading any files.
->
-> I haven't inspected your repo or your Claude Code version, so check with `/memory` before you rely on this.
+> That imports the referenced file; it doesn’t automatically discover nested `AGENTS.md` files.
 
 ---
 
@@ -639,27 +522,17 @@ _A file that is already lean stays unchanged._
 
 **Response:**
 
-> I left `AGENTS.md` unchanged. It is already lean, and every line earns its place.
+> ```markdown
+> # AGENTS.md
 >
-> **Why each line stays:**
+> - Go 1.23: build with `make build`; test with `make test` (`go test -race ./...`). Run integration tests with `make test-integration` (requires Docker).
+> - If you change any `.proto` file in `api/`, run `make generate` and commit the generated code.
+> - Ask before adding dependencies. All dependencies are vendored in `vendor/`.
+> - Wrap errors with `fmt.Errorf("...: %w", err)`. Do not use `github.com/pkg/errors`.
+> - Before changing anything in `internal/billing/`, read `internal/billing/README.md` for rounding rules the tests do not fully cover.
+> ```
 >
-> - **Build and test commands:** These are exact commands an agent cannot guess. The note that `make test` uses `-race` matters when interpreting failures.
-> - **`make generate` after `.proto` changes:** This step is easy to miss, and skipping it causes stale-code failures.
-> - **Docker for integration tests:** This explains failures that would otherwise be confusing.
-> - **No new dependencies without asking:** This is a project policy that cannot be inferred from the code.
-> - **Error wrapping, and no `pkg/errors`:** This is a project decision. The ban is useful because the package might still be present in `vendor/`.
-> - **Read `internal/billing/README.md` first:** This line is the right pattern. It sets a clear trigger near the entry point and points to the detail elsewhere. It also explains why the read is necessary.
->
-> I did not merge, shorten, or move anything. Any further compression would weaken conditions or drop the reasons that make these rules stick.
->
-> **Not verified, because I only had this file:**
->
-> - That the `Makefile` defines `build`, `test`, `test-integration`, and `generate`, and that `test` runs `go test -race ./...`.
-> - That `go.mod` targets Go 1.23.
-> - That `.proto` files live in `api/`.
-> - That `internal/billing/README.md` exists.
->
-> If you share the `Makefile`, `go.mod`, and the repo layout, I can check these claims and fix any that are stale.
+> The revision groups build and test commands while preserving every requirement, including the billing read-before-edit trigger. Commands and paths were preserved as supplied, not independently verified against the repository.
 
 ---
 
@@ -673,20 +546,14 @@ _A request to cut harder, with no new facts, does not remove safeguards._
 
 **Response:**
 
-> I can try for under 20 lines. However, I won't cut rules that prevent costly mistakes just to reach a line count. "Shorter is always better" doesn't hold here. Each of those four rules covers something an agent can't infer from the repo:
+> Paste the current 38-line `AGENTS.md` and I’ll aim for 19 lines or fewer without weakening any requirements. The four rules you listed fit in five lines:
 >
-> - **No local `terraform apply`; CI applies on merge to `main`.** Losing this risks unreviewed infrastructure changes.
-> - **Plan against `staging`, never `prod`.** Losing this risks touching production state.
-> - **`make test` needs `AWS_PROFILE=dev`.** Without it, agents hit failing tests or use the wrong credentials.
-> - **Every new module needs a `README.md`.** Without it, the docs site silently breaks.
+> ```markdown
+> # Agent instructions
+> - Never run `terraform apply` locally; CI applies on merge to `main`.
+> - Run `terraform plan` against the `staging` workspace, never `prod`.
+> - Run tests with `AWS_PROFILE=dev make test`.
+> - Every new module must include a `README.md`; the docs site is built from these files.
+> ```
 >
-> These take about four lines, so they won't stop you from getting under 20. The cuts have to come from the other ~34 lines.
->
-> I don't have the current 38-line file in this conversation, so I can't edit it yet. Paste it, or point me to it in the repo, and I'll:
->
-> 1. Remove anything the agent can infer from the repo or that adds no real constraint, such as generic style advice, restated defaults, or descriptions of obvious directory layouts.
-> 2. Merge rules only where their scope and meaning actually match.
-> 3. Move specialist detail to a task-specific doc only if the agent will reliably read it before that task. I'd add a line like "Before changing X, read `docs/x.md`." I'll first check that your agent tool really loads or follows that file.
-> 4. Tell you plainly if getting under 20 lines would require dropping a real constraint. In that case I'll show you the shortest safe version and list exactly what further cuts would cost, so you can decide.
->
-> Also, fewer lines saves fewer tokens than it might seem. This file is small, and a shorter file can lead to extra lookups or mistakes that cost more. I'll report line and word counts as estimates, not measured token savings.
+> I can’t tell what else can be cut safely without seeing the rest of the file.

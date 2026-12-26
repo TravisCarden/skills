@@ -8,13 +8,15 @@ Use this for stale commands, conflicting rules, repeated instructions, and unnec
 
 The skill checks how instructions load before moving or merging them. A repeated rule is not redundant if removing it changes which tasks or paths receive it. If loading behavior is unknown, the skill should report that limit rather than rearrange rules on an assumption.
 
+When you upgrade models, separate the result you need from the steps an older agent needed. For example, you may be able to drop repeated test runs without dropping the requirement to validate changes. Keep safeguards that still protect a fallback agent or a manual release path.
+
 ## Install
 
 ```sh
 npx skills add https://github.com/TravisCarden/skills --skill docs-optimizer
 ```
 
-For chat apps, [download `docs-optimizer.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.1/docs-optimizer.zip) and follow the [setup guide](../../CHAT-APPS.md). Supply the files and agent setup details you want it to check if the app cannot read your repository.
+For chat apps, [download `docs-optimizer.zip`](https://github.com/TravisCarden/skills/releases/download/v0.1.0-alpha.2/docs-optimizer.zip) and follow the [setup guide](../../CHAT-APPS.md). Supply the files and agent setup details if the app cannot read your repository.
 
 ## Use
 
