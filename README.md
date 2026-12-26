@@ -11,6 +11,7 @@ My personal collection of agent skills, shared publicly in case others find them
 | [`docs-optimizer`](skills/docs-optimizer/README.md) | Fix stale, conflicting, or unnecessary instructions that agents load. |
 | [`prior-art`](skills/prior-art/README.md) | Find existing standards and established models, and the edge cases they handle, when designing or revisiting a schema, format, or protocol. |
 | [`review-focus`](skills/review-focus/README.md) | Check whether a pull request is ready for your review, then find where only a human's judgment or context helps. |
+| [`salvage`](skills/salvage/README.md) | Decide what to preserve from unfinished work before retiring a branch, worktree, or stash. |
 | [`session-checkpoint`](skills/session-checkpoint/README.md) | Reassess context, branching, model, and effort without stopping authorized work. |
 
 All skills support manual invocation. `prior-art` and `session-checkpoint` also support model invocation: `prior-art` so it can prompt a check you would not think to ask for, and `session-checkpoint` for material transition decisions. Each skill page explains when to use it and links to its instructions and real example responses.
